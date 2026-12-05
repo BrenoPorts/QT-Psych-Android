@@ -57,7 +57,7 @@ class LatencyState extends FlxState
 		{
 			FlxG.sound.music.stop();
 
-			FlxG.resetState();
+			MusicBeatState.rebuildState();
 		}
 
 		noteGrp.forEach(function(daNote:Note)

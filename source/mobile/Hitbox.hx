@@ -14,6 +14,8 @@ class Hitbox extends FlxTypedGroup<TouchButton>
 
 	var lanes:Array<TouchButton> = [];
 	var assignments:Map<Int, Int> = new Map<Int, Int>();
+	var held:Array<Bool> = [false, false, false, false];
+	var pulsed:Array<Bool> = [false, false, false, false];
 	var assignedFrame:Int = -1;
 	var point:FlxPoint = FlxPoint.get();
 
@@ -47,6 +49,7 @@ class Hitbox extends FlxTypedGroup<TouchButton>
 			var lane:TouchButton = make(x, laneY, Std.int(edges[i + 1]) - x, laneHeight, colors[i], controls[i]);
 			var index:Int = i;
 			lane.touchCheck = function() return isLaneTouched(index);
+			lane.pulseCheck = function() return isLanePulsed(index);
 			lanes.push(lane);
 		}
 		buttonLeft = lanes[0];
@@ -77,10 +80,13 @@ class Hitbox extends FlxTypedGroup<TouchButton>
 	function isLaneTouched(index:Int):Bool
 	{
 		updateAssignments();
-		for (lane in assignments)
-			if (lane == index)
-				return true;
-		return false;
+		return held[index];
+	}
+
+	function isLanePulsed(index:Int):Bool
+	{
+		updateAssignments();
+		return pulsed[index];
 	}
 
 	function updateAssignments():Void
@@ -89,10 +95,17 @@ class Hitbox extends FlxTypedGroup<TouchButton>
 			return;
 		assignedFrame = MobileInput.currentFrame;
 
+		for (i in 0...lanes.length)
+		{
+			held[i] = false;
+			pulsed[i] = false;
+		}
+
 		var alive:Array<Int> = [];
 		for (touch in FlxG.touches.list)
 		{
-			if (!touch.pressed || MobileInput.isBlocked(touch))
+			var quickTap:Bool = MobileInput.isQuickTap(touch);
+			if ((!touch.pressed && !quickTap) || MobileInput.isBlocked(touch))
 				continue;
 
 			var id:Int = touch.touchPointID;
@@ -100,23 +113,31 @@ class Hitbox extends FlxTypedGroup<TouchButton>
 			touch.getWorldPosition(lanes[0].getCameras()[0], point);
 
 			var current:Int = assignments.exists(id) ? assignments.get(id) : -1;
-			if (current != -1 && laneContains(lanes[current], STICKY_PADDING))
-				continue;
-
-			var found:Int = -1;
-			for (i in 0...lanes.length)
+			var lane:Int = current;
+			if (current == -1 || !laneContains(lanes[current], STICKY_PADDING))
 			{
-				if (laneContains(lanes[i], 0))
+				lane = -1;
+				for (i in 0...lanes.length)
 				{
-					found = i;
-					break;
+					if (laneContains(lanes[i], 0))
+					{
+						lane = i;
+						break;
+					}
 				}
 			}
 
-			if (found == -1)
+			if (lane == -1)
+			{
 				assignments.remove(id);
-			else
-				assignments.set(id, found);
+				continue;
+			}
+
+			if (lane != current || touch.justPressed || quickTap)
+				pulsed[lane] = true;
+
+			assignments.set(id, lane);
+			held[lane] = true;
 		}
 
 		for (id in [for (key in assignments.keys()) key])

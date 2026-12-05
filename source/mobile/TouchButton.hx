@@ -79,14 +79,17 @@ class TouchButton extends FlxSprite
 	}
 
 	public var touchCheck:Null<Void->Bool> = null;
+	public var pulseCheck:Null<Void->Bool> = null;
 
 	var currentPressed:Bool = false;
 	var previousPressed:Bool = false;
+	var currentPulse:Bool = false;
 
 	public function updateStatus(active:Bool):Void
 	{
 		previousPressed = currentPressed;
 		currentPressed = active && exists && visible && (touchCheck != null ? touchCheck() : isTouched());
+		currentPulse = currentPressed && pulseCheck != null && pulseCheck();
 	}
 
 	function isTouched():Bool
@@ -103,7 +106,7 @@ class TouchButton extends FlxSprite
 		return switch (state)
 		{
 			case PRESSED: currentPressed;
-			case JUST_PRESSED: currentPressed && !previousPressed;
+			case JUST_PRESSED: currentPressed && (!previousPressed || currentPulse);
 			case JUST_RELEASED: !currentPressed && previousPressed;
 			case RELEASED: !currentPressed;
 		}

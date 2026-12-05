@@ -156,7 +156,7 @@ class MusicBeatState extends FlxUIState
 			leState.openSubState(new CustomFadeTransition(0.6, false));
 			if(nextState == FlxG.state) {
 				CustomFadeTransition.finishCallback = function() {
-					FlxG.resetState();
+					rebuildState();
 				};
 				//trace('resetted');
 			} else {
@@ -168,7 +168,16 @@ class MusicBeatState extends FlxUIState
 			return;
 		}
 		FlxTransitionableState.skipNextTransIn = false;
-		FlxG.switchState(nextState);
+		if(nextState == FlxG.state)
+			rebuildState();
+		else
+			FlxG.switchState(nextState);
+	}
+
+	public static function rebuildState():Void
+	{
+		var stateClass:Class<FlxState> = Type.getClass(FlxG.state);
+		FlxG.switchState(() -> Type.createInstance(stateClass, []));
 	}
 
 	public static function resetState() {

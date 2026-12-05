@@ -30,9 +30,20 @@ class MobileInput
 		FlxG.signals.preUpdate.add(onPreUpdate);
 	}
 
+	public static var previousTicks(default, null):Int = 0;
+
+	static var currentTicks:Int = 0;
+
+	public static function isQuickTap(touch:FlxTouch):Bool
+	{
+		return touch.justReleased && touch.justPressedTimeInTicks >= previousTicks;
+	}
+
 	static function onPreUpdate():Void
 	{
 		frame++;
+		previousTicks = currentTicks;
+		currentTicks = FlxG.game.ticks;
 		TouchUtil.updateDrags();
 		var top:FlxState = topState();
 		for (button in buttons)
