@@ -54,7 +54,7 @@ class NoteOffsetState extends MusicBeatState
 		FlxG.cameras.add(camHUD);
 		FlxG.cameras.add(camOther);
 
-		FlxCamera.defaultCameras = [camGame];
+		for (cam in FlxG.cameras.list) FlxG.cameras.setDefaultDrawTarget(cam, cam == camGame);
 		CustomFadeTransition.nextCamera = camOther;
 		FlxG.camera.scroll.set(120, 130);
 

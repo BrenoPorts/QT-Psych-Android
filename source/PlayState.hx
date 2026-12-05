@@ -28,7 +28,7 @@ import flixel.math.FlxMath;
 import flixel.math.FlxPoint;
 import flixel.math.FlxRect;
 import flixel.system.FlxAssets.FlxShader;
-import flixel.system.FlxSound;
+import flixel.sound.FlxSound;
 import flixel.text.FlxText;
 import flixel.tweens.FlxEase;
 import flixel.tweens.FlxTween;
@@ -444,7 +444,7 @@ class PlayState extends MusicBeatState
 		FlxG.cameras.add(camOther);
 		grpNoteSplashes = new FlxTypedGroup<NoteSplash>();
 
-		FlxCamera.defaultCameras = [camGame];
+		for (cam in FlxG.cameras.list) FlxG.cameras.setDefaultDrawTarget(cam, cam == camGame);
 		CustomFadeTransition.nextCamera = camOther;
 		//FlxG.cameras.setDefaultDrawTarget(camGame, true);
 
@@ -843,7 +843,7 @@ class PlayState extends MusicBeatState
 					wiggleShitShow.waveFrequency  = 4.4;
 					wiggleShitShow.waveSpeed = 1;
 					hazardBGkb.shader = wiggleShitShow.shader;
-					//FlxG.camera.setFilters([new ShaderFilter(cast wiggleShitShow.shader)]);
+					//FlxG.camera.filters = ([new ShaderFilter(cast wiggleShitShow.shader)]);
 					
 					fogShitGroup = new FlxTypedGroup<FogThing>();
 					//upper layer
@@ -911,7 +911,7 @@ class PlayState extends MusicBeatState
 					wiggleShitShowCAMERA.waveAmplitude = 0.015;
 					wiggleShitShowCAMERA.waveFrequency  = 4.5;
 					wiggleShitShowCAMERA.waveSpeed = 1;
-					camHUD.setFilters([new ShaderFilter(cast wiggleShitShowCAMERA.shader)]);
+					camHUD.filters = ([new ShaderFilter(cast wiggleShitShowCAMERA.shader)]);
 				}		
 				*/	
 		}
@@ -1734,21 +1734,21 @@ class PlayState extends MusicBeatState
 						for(i in camHUDShaders){
 						newCamEffects.push(new ShaderFilter(i.shader));
 						}
-						camHUD.setFilters(newCamEffects);
+						camHUD.filters = (newCamEffects);
 				case 'camother' | 'other':
 						camOtherShaders.push(effect);
 						var newCamEffects:Array<BitmapFilter>=[]; // IT SHUTS HAXE UP IDK WHY BUT WHATEVER IDK WHY I CANT JUST ARRAY<SHADERFILTER>
 						for(i in camOtherShaders){
 						newCamEffects.push(new ShaderFilter(i.shader));
 						}
-						camOther.setFilters(newCamEffects);
+						camOther.filters = (newCamEffects);
 				case 'camgame' | 'game':
 						camGameShaders.push(effect);
 						var newCamEffects:Array<BitmapFilter>=[]; // IT SHUTS HAXE UP IDK WHY BUT WHATEVER IDK WHY I CANT JUST ARRAY<SHADERFILTER>
 						for(i in camGameShaders){
 						newCamEffects.push(new ShaderFilter(i.shader));
 						}
-						camGame.setFilters(newCamEffects);
+						camGame.filters = (newCamEffects);
 				default:
 					if(modchartSprites.exists(cam)) {
 						Reflect.setProperty(modchartSprites.get(cam),"shader",effect.shader);
@@ -1775,21 +1775,21 @@ class PlayState extends MusicBeatState
     			for(i in camHUDShaders){
     			  newCamEffects.push(new ShaderFilter(i.shader));
     			}
-    			camHUD.setFilters(newCamEffects);
+    			camHUD.filters = (newCamEffects);
 			case 'camother' | 'other': 
 				camOtherShaders.remove(effect);
 				var newCamEffects:Array<BitmapFilter>=[];
 				for(i in camOtherShaders){
 					newCamEffects.push(new ShaderFilter(i.shader));
 				}
-				camOther.setFilters(newCamEffects);
+				camOther.filters = (newCamEffects);
 			default: 
 				camGameShaders.remove(effect);
 				var newCamEffects:Array<BitmapFilter>=[];
 				for(i in camGameShaders){
 				  newCamEffects.push(new ShaderFilter(i.shader));
 				}
-				camGame.setFilters(newCamEffects);
+				camGame.filters = (newCamEffects);
 		}
 	}
   }
@@ -1813,15 +1813,15 @@ class PlayState extends MusicBeatState
 			case 'camhud' | 'hud': 
 				camHUDShaders = [];
 				var newCamEffects:Array<BitmapFilter>=[];
-				camHUD.setFilters(newCamEffects);
+				camHUD.filters = (newCamEffects);
 			case 'camother' | 'other': 
 				camOtherShaders = [];
 				var newCamEffects:Array<BitmapFilter>=[];
-				camOther.setFilters(newCamEffects);
+				camOther.filters = (newCamEffects);
 			default: 
 				camGameShaders = [];
 				var newCamEffects:Array<BitmapFilter>=[];
-				camGame.setFilters(newCamEffects);
+				camGame.filters = (newCamEffects);
 		}
 		
 	  
@@ -1843,7 +1843,7 @@ class PlayState extends MusicBeatState
 		#if VIDEOS_ALLOWED
 		var foundFile:Bool = false;
 		var fileName:String = #if MODS_ALLOWED Paths.modFolders('videos/' + name + '.' + Paths.VIDEO_EXT); #else ''; #end
-		#if sys
+		#if MODS_ALLOWED
 		if(FileSystem.exists(fileName)) {
 			foundFile = true;
 		}
@@ -1851,7 +1851,7 @@ class PlayState extends MusicBeatState
 
 		if(!foundFile) {
 			fileName = Paths.video(name);
-			#if sys
+			#if MODS_ALLOWED
 			if(FileSystem.exists(fileName)) {
 			#else
 			if(OpenFlAssets.exists(fileName)) {
@@ -2409,7 +2409,7 @@ class PlayState extends MusicBeatState
 
 		var songName:String = Paths.formatToSongPath(SONG.song);
 		var file:String = Paths.json(songName + '/events');
-		#if sys
+		#if MODS_ALLOWED
 		if (FileSystem.exists(Paths.modsJson(songName + '/events')) || FileSystem.exists(file)) {
 		#else
 		if (OpenFlAssets.exists(file)) {

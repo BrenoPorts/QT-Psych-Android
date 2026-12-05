@@ -23,6 +23,65 @@ class MusicBeatSubstate extends FlxSubState
 	inline function get_controls():Controls
 		return PlayerSettings.player1.controls;
 
+	public var hitbox:mobile.Hitbox;
+	public var backButton:mobile.MobileButton;
+	public var pauseButton:mobile.MobileButton;
+
+	var mobileCamera:flixel.FlxCamera;
+
+	function getMobileCamera():flixel.FlxCamera
+	{
+		if (mobileCamera == null)
+			mobileCamera = mobile.MobileControls.createCamera();
+		return mobileCamera;
+	}
+
+	public function enableTouchMenu():Void
+	{
+		mobile.MobileInput.addSwipeState(this);
+	}
+
+	public function addBackButton():Void
+	{
+		backButton = mobile.MobileControls.createBackButton(this, getMobileCamera());
+		add(backButton);
+	}
+
+	public function addPauseButton():Void
+	{
+		pauseButton = mobile.MobileControls.createPauseButton(this, getMobileCamera());
+		add(pauseButton);
+	}
+
+	public function addHitbox(withDodge:Bool, dodgeOnTop:Bool):Void
+	{
+		hitbox = mobile.MobileControls.createHitbox(this, getMobileCamera(), withDodge, dodgeOnTop);
+		add(hitbox);
+	}
+
+	function touchList(items:Array<Dynamic>, selected:Int, change:Int->Void):Void
+	{
+		mobile.MobileControls.handleList(this, cast items, selected, change);
+	}
+
+	function touchTap(?object:flixel.FlxBasic, control:Controls.Control):Bool
+	{
+		return mobile.MobileControls.handleTap(this, object, control);
+	}
+
+	function touchedAnywhere():Bool
+	{
+		return this == mobile.MobileInput.topState() && mobile.TouchUtil.tapped();
+	}
+
+	override function destroy()
+	{
+		mobile.MobileInput.removeSwipeState(this);
+		mobile.MobileControls.destroyCamera(mobileCamera);
+		mobileCamera = null;
+		super.destroy();
+	}
+
 	override function update(elapsed:Float)
 	{
 		//everyStep();

@@ -61,7 +61,7 @@ class BrutalityGameOverSubstate extends MusicBeatSubstate
 		Conductor.songPosition = 0;
         camHUD = new FlxCamera();
         FlxG.cameras.add(camHUD);
-        FlxCamera.defaultCameras = [camHUD];
+        for (cam in FlxG.cameras.list) FlxG.cameras.setDefaultDrawTarget(cam, cam == camHUD);
 
 		if(!ClientPrefs.lowQuality && FlxG.random.bool(28)){ //28% chance of Amelia laughing in the gameover screen.
 			hazardInterlopeLaugh = new FlxSprite();

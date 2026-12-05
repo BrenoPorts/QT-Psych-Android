@@ -30,7 +30,6 @@ import openfl.events.Event;
 import openfl.events.IOErrorEvent;
 import haxe.Json;
 import Character;
-import flixel.system.debug.interaction.tools.Pointer.GraphicCursorCross;
 import lime.system.Clipboard;
 import flixel.animation.FlxAnimation;
 
@@ -91,16 +90,16 @@ class CharacterEditorState extends MusicBeatState
 		FlxG.cameras.reset(camEditor);
 		FlxG.cameras.add(camHUD);
 		FlxG.cameras.add(camMenu);
-		FlxCamera.defaultCameras = [camEditor];
+		for (cam in FlxG.cameras.list) FlxG.cameras.setDefaultDrawTarget(cam, cam == camEditor);
 
 		bgLayer = new FlxTypedGroup<FlxSprite>();
 		add(bgLayer);
 		charLayer = new FlxTypedGroup<Character>();
 		add(charLayer);
 
-		var pointer:FlxGraphic = FlxGraphic.fromClass(GraphicCursorCross);
-		cameraFollowPointer = new FlxSprite().loadGraphic(pointer);
-		cameraFollowPointer.setGraphicSize(40, 40);
+		cameraFollowPointer = new FlxSprite().makeGraphic(40, 40, FlxColor.TRANSPARENT, true);
+		flixel.util.FlxSpriteUtil.drawRect(cameraFollowPointer, 18, 0, 4, 40, FlxColor.WHITE);
+		flixel.util.FlxSpriteUtil.drawRect(cameraFollowPointer, 0, 18, 40, 4, FlxColor.WHITE);
 		cameraFollowPointer.updateHitbox();
 		cameraFollowPointer.color = FlxColor.WHITE;
 		add(cameraFollowPointer);

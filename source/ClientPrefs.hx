@@ -35,6 +35,8 @@ class ClientPrefs {
 	public static var noReset:Bool = false;
 	public static var healthBarAlpha:Float = 1;
 	public static var controllerMode:Bool = false;
+	public static var invisibleHitbox:Bool = false;
+	public static var invisiblePauseButton:Bool = false;
 	public static var gameplaySettings:Map<String, Dynamic> = [
 		'scrollspeed' => 1.0,
 		'scrolltype' => 'multiplicative', 
@@ -137,6 +139,8 @@ class ClientPrefs {
 		FlxG.save.data.safeFrames = safeFrames;
 		FlxG.save.data.gameplaySettings = gameplaySettings;
 		FlxG.save.data.controllerMode = controllerMode;
+		FlxG.save.data.invisibleHitbox = invisibleHitbox;
+		FlxG.save.data.invisiblePauseButton = invisiblePauseButton;
 	
 		FlxG.save.flush();
 
@@ -257,6 +261,12 @@ class ClientPrefs {
 		}
 		if(FlxG.save.data.controllerMode != null) {
 			controllerMode = FlxG.save.data.controllerMode;
+		}
+		if(FlxG.save.data.invisibleHitbox != null) {
+			invisibleHitbox = FlxG.save.data.invisibleHitbox;
+		}
+		if(FlxG.save.data.invisiblePauseButton != null) {
+			invisiblePauseButton = FlxG.save.data.invisiblePauseButton;
 		}
 		if(FlxG.save.data.gameplaySettings != null)
 		{
