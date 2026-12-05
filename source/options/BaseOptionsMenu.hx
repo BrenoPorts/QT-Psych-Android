@@ -172,7 +172,15 @@ class BaseOptionsMenu extends MusicBeatSubstate
 					reloadCheckboxes();
 				}
 			} else {
-				if(controls.UI_LEFT || controls.UI_RIGHT) {
+				if(curOption.type == 'string' && controls.ACCEPT) {
+					var num:Int = curOption.curOption + 1;
+					if(num >= curOption.options.length) num = 0;
+					curOption.curOption = num;
+					curOption.setValue(curOption.options[num]);
+					updateTextFrom(curOption);
+					curOption.change();
+					FlxG.sound.play(Paths.sound('scrollMenu'));
+				} else if(controls.UI_LEFT || controls.UI_RIGHT) {
 					var pressed = (controls.UI_LEFT_P || controls.UI_RIGHT_P);
 					if(holdTime > 0.5 || pressed) {
 						if(pressed) {

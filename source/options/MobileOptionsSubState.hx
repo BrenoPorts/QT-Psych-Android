@@ -21,6 +21,21 @@ class MobileOptionsSubState extends BaseOptionsMenu
 			false);
 		addOption(option);
 
+		var option:Option = new Option('Dodge Button',
+			'Where the dodge button stays on songs with dodging.',
+			'dodgeButton',
+			'string',
+			'Down',
+			['Up', 'Down']);
+		addOption(option);
+
+		var option:Option = new Option('Unlock All',
+			'If checked, every locked song shows up in Freeplay.',
+			'unlockAll',
+			'bool',
+			false);
+		addOption(option);
+
 		super();
 	}
 }

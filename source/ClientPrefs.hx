@@ -37,6 +37,8 @@ class ClientPrefs {
 	public static var controllerMode:Bool = false;
 	public static var invisibleHitbox:Bool = false;
 	public static var invisiblePauseButton:Bool = false;
+	public static var dodgeButton:String = 'Down';
+	public static var unlockAll:Bool = false;
 	public static var gameplaySettings:Map<String, Dynamic> = [
 		'scrollspeed' => 1.0,
 		'scrolltype' => 'multiplicative', 
@@ -141,6 +143,8 @@ class ClientPrefs {
 		FlxG.save.data.controllerMode = controllerMode;
 		FlxG.save.data.invisibleHitbox = invisibleHitbox;
 		FlxG.save.data.invisiblePauseButton = invisiblePauseButton;
+		FlxG.save.data.dodgeButton = dodgeButton;
+		FlxG.save.data.unlockAll = unlockAll;
 	
 		FlxG.save.flush();
 
@@ -267,6 +271,12 @@ class ClientPrefs {
 		}
 		if(FlxG.save.data.invisiblePauseButton != null) {
 			invisiblePauseButton = FlxG.save.data.invisiblePauseButton;
+		}
+		if(FlxG.save.data.dodgeButton != null) {
+			dodgeButton = FlxG.save.data.dodgeButton;
+		}
+		if(FlxG.save.data.unlockAll != null) {
+			unlockAll = FlxG.save.data.unlockAll;
 		}
 		if(FlxG.save.data.gameplaySettings != null)
 		{

@@ -350,7 +350,8 @@ class Paths
 		var path = getPath('images/$key.png', IMAGE, library);
 		if (OpenFlAssets.exists(path, IMAGE)) {
 			if(!currentTrackedAssets.exists(key)) {
-				var newGraphic:FlxGraphic = FlxG.bitmap.add(path, false, key);
+				var newGraphic:FlxGraphic = FlxGraphic.fromBitmapData(cacheBitmap(OpenFlAssets.getBitmapData(path, false)), false, key);
+				newGraphic.persist = true;
 				currentTrackedAssets.set(key, newGraphic);
 			}
 			localTrackedAssets.push(key);
@@ -358,6 +359,33 @@ class Paths
 		}
 		trace('oh no its returning null NOOOO');
 		return null;
+	}
+
+	static inline var GPU_CACHE_SIZE:Int = 2048;
+
+	@:access(openfl.display.BitmapData)
+	static function cacheBitmap(bitmap:BitmapData):BitmapData
+	{
+		#if !web
+		if (bitmap == null || bitmap.image == null || FlxG.stage.context3D == null)
+			return bitmap;
+
+		if (Math.max(bitmap.width, bitmap.height) < GPU_CACHE_SIZE)
+			return bitmap;
+
+		bitmap.lock();
+		if (bitmap.__texture == null)
+		{
+			bitmap.image.premultiplied = true;
+			bitmap.getTexture(FlxG.stage.context3D);
+		}
+		bitmap.getSurface();
+		bitmap.disposeImage();
+		bitmap.image.data = null;
+		bitmap.image = null;
+		bitmap.readable = true;
+		#end
+		return bitmap;
 	}
 
 	public static var currentTrackedSounds:Map<String, Sound> = [];

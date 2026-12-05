@@ -1534,7 +1534,7 @@ class PlayState extends MusicBeatState
 		Conductor.safeZoneOffset = (ClientPrefs.safeFrames / 60) * 1000;
 		callOnLuas('onCreatePost', []);
 
-		addHitbox(SONG.dodgeEnabled, false);
+		addHitbox(SONG.dodgeEnabled, ClientPrefs.dodgeButton == 'Up');
 		addPauseButton();
 
 		super.create();

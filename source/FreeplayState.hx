@@ -96,16 +96,16 @@ class FreeplayState extends MusicBeatState
 		addSong("Careless", 0, 'qt', FlxColor.fromRGB(100, 90, 90));
 		addSong("Censory-Overload", 0, 'kb', FlxColor.fromRGB(69, 69, 69));
 		//If beaten Story on Hard
-		if(Achievements.achievementsMap.exists(Achievements.achievementsStuff[2][2]))
+		if((ClientPrefs.unlockAll || Achievements.achievementsMap.exists(Achievements.achievementsStuff[2][2])))
 			addSong("Termination", 0, 'kb', FlxColor.fromRGB(255, 26, 26));
 		//If beaten Termination or Termination-Classic
-		if(Achievements.achievementsMap.exists(Achievements.achievementsStuff[3][2]) || Achievements.achievementsMap.exists(Achievements.achievementsStuff[4][2]))
+		if((ClientPrefs.unlockAll || Achievements.achievementsMap.exists(Achievements.achievementsStuff[3][2])) || (ClientPrefs.unlockAll || Achievements.achievementsMap.exists(Achievements.achievementsStuff[4][2])))
 			addSong("Cessation", 0, 'qtkb', FlxColor.fromRGB(130, 180, 255));
 
 		lastSongLocation = songs.length-1;
 		lastSongColor = songs[lastSongLocation].color; //Keep this the same colour as Cessation!
 		//If beaten cessation:
-		if(Achievements.achievementsMap.exists(Achievements.achievementsStuff[5][2])){
+		if((ClientPrefs.unlockAll || Achievements.achievementsMap.exists(Achievements.achievementsStuff[5][2]))){
 			for (i in 0...20){
 				addSong("", 0, 'invis', FlxColor.fromRGB(0, 0, 0));
 			}
@@ -320,7 +320,7 @@ class FreeplayState extends MusicBeatState
 						changeDiff(0, true);
 					}else if(songs[curSelected].songName==""){
 						//v2.2 update: Scrolling isn't forcefully stopped now when scrolling down if you've already beaten Interlope to make accessing it easier.
-						if(!Achievements.achievementsMap.exists(Achievements.achievementsStuff[10][2]))
+						if(!(ClientPrefs.unlockAll || Achievements.achievementsMap.exists(Achievements.achievementsStuff[10][2])))
 							holdTime = 0; //Forces scrolling to stop on secret shit.
 						changeDiff();
 					}
@@ -505,7 +505,7 @@ class FreeplayState extends MusicBeatState
 		}
 
 		//v2.2 update, It's now much quicker to access Interlope if you've already beaten it (if beaten, targetCount is 5, otherwise it'll be 9.).
-		var targetCount:Int = Achievements.achievementsMap.exists(Achievements.achievementsStuff[10][2]) ? 5 : 9;
+		var targetCount:Int = (ClientPrefs.unlockAll || Achievements.achievementsMap.exists(Achievements.achievementsStuff[10][2])) ? 5 : 9;
 		if(downLoopCounter >= targetCount){
 			if (curSelected >= songs.length){
 				downLoopCounter=11; //Won't go any higher to avoid some overflow bullshit if somebody tried hard enough.
@@ -514,7 +514,7 @@ class FreeplayState extends MusicBeatState
 			}
 		}else{
 			if (curSelected > lastSongLocation){
-				if(Achievements.achievementsMap.exists(Achievements.achievementsStuff[5][2])) //Only adds to the downLoopCounter if you've beaten Cessation
+				if((ClientPrefs.unlockAll || Achievements.achievementsMap.exists(Achievements.achievementsStuff[5][2]))) //Only adds to the downLoopCounter if you've beaten Cessation
 					downLoopCounter++; //Add 1 to the downLoopCounter. 
 				curSelected = 0;
 				amountToTakeAway = 0;
