@@ -15,6 +15,9 @@ import androidmanager.callback.Callback;
 import androidmanager.view.Window;
 #end
 import mobile.MobileInput;
+import haxe.CallStack;
+import lime.app.Application;
+import openfl.events.UncaughtErrorEvent;
 
 class Main extends Sprite
 {
@@ -79,6 +82,11 @@ class Main extends Sprite
 
 		MobileInput.init();
 
+		Lib.current.loaderInfo.uncaughtErrorEvents.addEventListener(UncaughtErrorEvent.UNCAUGHT_ERROR, onCrash);
+		#if cpp
+		untyped __global__.__hxcpp_set_critical_error_handler(onCriticalError);
+		#end
+
 		#if android
 		Window.keepScreenOn = true;
 		Window.immersive = true;
@@ -101,5 +109,49 @@ class Main extends Sprite
 	{
 		if (Std.isOfType(FlxG.state, PlayState) && FlxG.state.subState == null)
 			MobileInput.inject(PAUSE);
+	}
+
+	function onCrash(event:UncaughtErrorEvent):Void
+	{
+		reportCrash(Std.string(event.error), CallStack.exceptionStack(true));
+	}
+
+	function onCriticalError(message:Dynamic):Void
+	{
+		reportCrash(Std.string(message), CallStack.callStack());
+	}
+
+	function reportCrash(error:String, stack:Array<StackItem>):Void
+	{
+		var lines:Array<String> = [];
+		for (item in stack)
+		{
+			switch (item)
+			{
+				case FilePos(_, file, line, _):
+					lines.push(file + ':' + line);
+				case Method(classname, method):
+					lines.push(classname + '.' + method);
+				default:
+			}
+		}
+
+		var message:String = 'Error: ' + error + '\n\n' + lines.join('\n');
+
+		#if sys
+		try
+		{
+			var path:String = haxe.io.Path.addTrailingSlash(lime.system.System.applicationStorageDirectory) + 'crash/';
+			if (!sys.FileSystem.exists(path))
+				sys.FileSystem.createDirectory(path);
+			sys.io.File.saveContent(path + 'crash-' + Date.now().getTime() + '.txt', message);
+		}
+		catch (e:Dynamic) {}
+		#end
+
+		Application.current.window.alert(message, 'FNF: QT Mod crashed');
+		#if sys
+		Sys.exit(1);
+		#end
 	}
 }
