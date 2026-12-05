@@ -29,7 +29,7 @@ def optimize_png(path: Path) -> int:
     if cached.exists():
         shutil.copyfile(cached, path)
     elif OXIPNG:
-        subprocess.run([OXIPNG, "-o", "3", "--strip", "safe", "--alpha", "-q", str(path)], check=True)
+        subprocess.run([OXIPNG, "-o", "4", "--strip", "safe", "--alpha", "-q", str(path)], check=True)
         cached.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(path, cached)
     return len(original) - path.stat().st_size

@@ -351,6 +351,7 @@ class Paths
 		if (OpenFlAssets.exists(path, IMAGE)) {
 			if(!currentTrackedAssets.exists(key)) {
 				var newGraphic:FlxGraphic = FlxGraphic.fromBitmapData(cacheBitmap(OpenFlAssets.getBitmapData(path, false)), false, key);
+				@:privateAccess newGraphic.assetsKey = path;
 				newGraphic.persist = true;
 				currentTrackedAssets.set(key, newGraphic);
 			}
@@ -361,16 +362,11 @@ class Paths
 		return null;
 	}
 
-	static inline var GPU_CACHE_SIZE:Int = 2048;
-
 	@:access(openfl.display.BitmapData)
 	static function cacheBitmap(bitmap:BitmapData):BitmapData
 	{
 		#if !web
 		if (bitmap == null || bitmap.image == null || FlxG.stage.context3D == null)
-			return bitmap;
-
-		if (Math.max(bitmap.width, bitmap.height) < GPU_CACHE_SIZE)
 			return bitmap;
 
 		bitmap.lock();
