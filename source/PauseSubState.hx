@@ -122,6 +122,8 @@ class PauseSubState extends MusicBeatSubstate
 
 		changeSelection();
 
+		enableTouchMenu();
+
 		cameras = [FlxG.cameras.list[FlxG.cameras.list.length - 1]];
 	}
 
@@ -131,6 +133,8 @@ class PauseSubState extends MusicBeatSubstate
 			pauseMusic.volume += 0.01 * elapsed;
 
 		super.update(elapsed);
+
+		touchList(grpMenuShit.members, curSelected, changeSelection);
 
 		var upP = controls.UI_UP_P;
 		var downP = controls.UI_DOWN_P;

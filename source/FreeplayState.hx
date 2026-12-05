@@ -213,6 +213,10 @@ class FreeplayState extends MusicBeatState
 		text.setFormat(Paths.font("vcr.ttf"), size, FlxColor.WHITE, RIGHT);
 		text.scrollFactor.set();
 		add(text);
+
+		enableTouchMenu();
+		addBackButton();
+
 		super.create();
 	}
 
@@ -272,6 +276,12 @@ class FreeplayState extends MusicBeatState
 
 		scoreText.text = 'PERSONAL BEST: ' + lerpScore + ' (' + ratingSplit.join('.') + '%)';
 		positionHighscore();
+
+		touchList(grpSongs.members, curSelected, function(change:Int)
+		{
+			changeSelection(change);
+			holdTime = 0;
+		});
 
 		var upP = controls.UI_UP_P;
 		var downP = controls.UI_DOWN_P;

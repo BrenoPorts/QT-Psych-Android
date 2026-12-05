@@ -180,6 +180,9 @@ class StoryMenuState extends MusicBeatState
 
 		changeWeek();
 
+		enableTouchMenu();
+		addBackButton();
+
 		super.create();
 	}
 
@@ -203,6 +206,15 @@ class StoryMenuState extends MusicBeatState
 
 		if (!movedBack && !selectedWeek)
 		{
+			touchList(grpWeekText.members, curWeek, function(change:Int)
+			{
+				changeWeek(change);
+				FlxG.sound.play(Paths.sound('scrollMenu'));
+				changeDifficulty();
+			});
+			touchTap(leftArrow, UI_LEFT);
+			touchTap(rightArrow, UI_RIGHT);
+
 			var upP = controls.UI_UP_P;
 			var downP = controls.UI_DOWN_P;
 			if (upP)

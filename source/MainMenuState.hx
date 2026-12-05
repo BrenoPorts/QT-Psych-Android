@@ -157,6 +157,9 @@ class MainMenuState extends MusicBeatState
 		}
 		#end
 
+		enableTouchMenu();
+		addBackButton();
+
 		super.create();
 	}
 
@@ -183,6 +186,12 @@ class MainMenuState extends MusicBeatState
 
 		if (!selectedSomethin)
 		{
+			touchList(menuItems.members, curSelected, function(change:Int)
+			{
+				FlxG.sound.play(Paths.sound('scrollMenu'));
+				changeItem(change);
+			});
+
 			if (controls.UI_UP_P)
 			{
 				FlxG.sound.play(Paths.sound('scrollMenu'));

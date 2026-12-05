@@ -78,6 +78,8 @@ class AchievementsMenuState extends MusicBeatState
 	override function update(elapsed:Float) {
 		super.update(elapsed);
 
+		touchList(grpOptions.members, curSelected, changeSelection);
+
 		if (controls.UI_UP_P) {
 			changeSelection(-1);
 		}

@@ -122,6 +122,9 @@ class BaseOptionsMenu extends MusicBeatSubstate
 		}
 
 		changeSelection();
+
+		enableTouchMenu();
+		addBackButton();
 		reloadCheckboxes();
 	}
 
@@ -135,6 +138,8 @@ class BaseOptionsMenu extends MusicBeatSubstate
 	var holdValue:Float = 0;
 	override function update(elapsed:Float)
 	{
+		touchList(grpOptions.members, curSelected, changeSelection);
+
 		if (controls.UI_UP_P)
 		{
 			changeSelection(-1);

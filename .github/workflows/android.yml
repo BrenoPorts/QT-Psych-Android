@@ -1,0 +1,152 @@
+name: Android Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  APP_NAME: QTMod
+
+jobs:
+  build:
+    name: Android
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Restore Cargo Cache
+        id: cache-cargo
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/bin/oxipng
+            ~/.cargo/.crates.toml
+            ~/.cargo/.crates2.json
+          key: cargo-oxipng-${{ runner.os }}-v1
+
+      - name: Install oxipng
+        if: steps.cache-cargo.outputs.cache-hit != 'true'
+        run: cargo install oxipng --locked
+
+      - name: Restore Optimization Cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/qt-optimize
+          key: optimize-${{ runner.os }}-${{ hashFiles('assets/**/*.png', '.github/scripts/optimize.py') }}
+          restore-keys: |
+            optimize-${{ runner.os }}-
+
+      - name: Optimize Assets
+        run: python .github/scripts/optimize.py .
+
+      - name: Setup Haxe
+        uses: krdlab/setup-haxe@v1
+        with:
+          haxe-version: 4.3.7
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: zulu
+          java-version: 17
+
+      - name: Setup Android NDK
+        id: setup-ndk
+        uses: nttld/setup-ndk@v1
+        with:
+          ndk-version: r21e
+
+      - name: Restore Haxelib Cache
+        id: cache-haxelib
+        uses: actions/cache@v4
+        with:
+          path: ~/haxelib
+          key: haxelib-${{ runner.os }}-${{ hashFiles('.github/workflows/android.yml') }}
+
+      - name: Restore Build Cache
+        uses: actions/cache@v4
+        with:
+          path: export/release/android/obj
+          key: hxcpp-${{ runner.os }}-${{ hashFiles('.github/workflows/android.yml', 'Project.xml') }}-${{ github.sha }}
+          restore-keys: |
+            hxcpp-${{ runner.os }}-${{ hashFiles('.github/workflows/android.yml', 'Project.xml') }}-
+
+      - name: Restore Gradle Cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('.github/workflows/android.yml') }}
+
+      - name: Setup Haxelib
+        run: haxelib setup ~/haxelib
+
+      - name: Install Haxelibs
+        if: steps.cache-haxelib.outputs.cache-hit != 'true'
+        run: |
+          haxelib install hxcpp 4.3.2 --quiet
+          haxelib install lime 8.3.2 --quiet
+          haxelib install openfl 9.5.2 --quiet
+          haxelib install flixel 6.2.1 --quiet
+          haxelib install flixel-addons 4.0.1 --quiet
+          haxelib git flixel-ui https://github.com/HaxeFlixel/flixel-ui --quiet
+          haxelib git hscript https://github.com/HaxeFoundation/hscript --quiet
+          haxelib git android-manager https://github.com/MultiSliceCrew/android-manager --quiet
+
+      - name: List Haxelibs
+        run: haxelib list
+
+      - name: Configure Android
+        run: |
+          haxelib run lime config ANDROID_SDK $ANDROID_HOME
+          haxelib run lime config ANDROID_NDK_ROOT ${{ steps.setup-ndk.outputs.ndk-path }}
+          haxelib run lime config JAVA_HOME $JAVA_HOME
+          haxelib run lime config ANDROID_SETUP true
+
+      - name: Build
+        run: haxelib run lime build android -final
+
+      - name: Sign APK
+        run: |
+          BUILD_TOOLS=$ANDROID_HOME/build-tools/$(ls $ANDROID_HOME/build-tools | sort -V | tail -1)
+          APK=$(find export/release/android/bin/app/build/outputs/apk -name "*.apk" | head -1)
+          keytool -genkeypair -keystore ci.keystore -storepass qtmodci -keypass qtmodci -alias qtmod -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=QT Mod"
+          $BUILD_TOOLS/zipalign -f -p 4 "$APK" aligned.apk
+          mkdir -p output
+          $BUILD_TOOLS/apksigner sign --ks ci.keystore --ks-pass pass:qtmodci --key-pass pass:qtmodci --out output/$APP_NAME.apk aligned.apk
+          $BUILD_TOOLS/apksigner verify output/$APP_NAME.apk
+          ls -lh output
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.APP_NAME }}-Android
+          path: output/${{ env.APP_NAME }}.apk
+          if-no-files-found: error
+
+      - name: Pre-release
+        if: github.event_name != 'pull_request'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: FNF QT Mod Android Build ${{ github.run_number }}
+          target_commitish: ${{ github.sha }}
+          prerelease: true
+          files: output/${{ env.APP_NAME }}.apk

@@ -89,6 +89,9 @@ class NotesSubState extends MusicBeatSubstate
 		add(hsbText);
 
 		changeSelection();
+
+		enableTouchMenu();
+		addBackButton();
 	}
 
 	var changingNote:Bool = false;

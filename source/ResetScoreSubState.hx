@@ -81,6 +81,17 @@ class ResetScoreSubState extends MusicBeatSubstate
 		}
 		if(week == -1) icon.alpha += elapsed * 2.5;
 
+		if (touchTap(yesText, ACCEPT))
+		{
+			onYes = true;
+			updateOptions();
+		}
+		else if (touchTap(noText, ACCEPT))
+		{
+			onYes = false;
+			updateOptions();
+		}
+
 		if(controls.UI_LEFT_P || controls.UI_RIGHT_P) {
 			FlxG.sound.play(Paths.sound('scrollMenu'), 1);
 			onYes = !onYes;

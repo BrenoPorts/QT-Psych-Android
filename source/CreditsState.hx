@@ -163,6 +163,8 @@ class CreditsState extends MusicBeatState
 			FlxG.sound.music.volume += 0.5 * FlxG.elapsed;
 		}
 
+		touchList(grpOptions.members, curSelected, changeSelection);
+
 		var upP = controls.UI_UP_P;
 		var downP = controls.UI_DOWN_P;
 

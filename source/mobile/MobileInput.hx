@@ -104,20 +104,20 @@ class MobileInput
 
 			if (injected.get(control) == frame)
 				return true;
+		}
 
-			if (swipeStates.contains(top))
+		if ((state == JUST_PRESSED || state == PRESSED) && swipeStates.contains(top))
+		{
+			var swiped:Bool = switch (control)
 			{
-				var swiped:Bool = switch (control)
-				{
-					case UI_UP: TouchUtil.swipe(SwipeDirection.DOWN);
-					case UI_DOWN: TouchUtil.swipe(SwipeDirection.UP);
-					case UI_LEFT: TouchUtil.swipe(SwipeDirection.RIGHT);
-					case UI_RIGHT: TouchUtil.swipe(SwipeDirection.LEFT);
-					default: false;
-				}
-				if (swiped)
-					return true;
+				case UI_UP: TouchUtil.swipe(SwipeDirection.DOWN);
+				case UI_DOWN: TouchUtil.swipe(SwipeDirection.UP);
+				case UI_LEFT: TouchUtil.swipe(SwipeDirection.RIGHT);
+				case UI_RIGHT: TouchUtil.swipe(SwipeDirection.LEFT);
+				default: false;
 			}
+			if (swiped)
+				return true;
 		}
 
 		for (button in buttons)

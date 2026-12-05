@@ -1,3 +1,12 @@
+# FNF: QT Mod - Android Port
+Android port of the Psych Engine version of the [QT Mod](https://gamebanana.com/mods/299714) by Hazard24 and CountNightshade.
+
+- Haxe 4.3.7, Flixel 6, Lime 8, OpenFL 9 and android-manager
+- Touch menus with a back button in the bottom right corner
+- Four lane hitbox with a dodge bar on dodge songs and a pause button in the top right corner
+- Mobile Options at the top of the Options menu: Invisible Hitbox and Invisible Pause Button
+- APKs are built by GitHub Actions and published as pre-releases
+
 # Friday Night Funkin' - Psych Engine
 Engine originally used on [Mind Games Mod](https://gamebanana.com/mods/301107), intended to be a fix for the vanilla version's many issues while keeping the casual play aspect of it. Also aiming to be an easier alternative to newbie coders.
 

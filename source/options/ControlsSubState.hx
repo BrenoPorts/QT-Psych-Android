@@ -112,6 +112,9 @@ class ControlsSubState extends MusicBeatSubstate {
 			}
 		}
 		changeSelection();
+
+		enableTouchMenu();
+		addBackButton();
 	}
 
 	var leaving:Bool = false;

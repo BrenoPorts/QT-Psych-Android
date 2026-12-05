@@ -44,6 +44,7 @@ class BrutalityGameOverSubstate extends MusicBeatSubstate
 	{
 		instance = this;
 		PlayState.instance.callOnLuas('onGameOverStart', []);
+		addBackButton();
 
 		super.create();
 	}
@@ -170,6 +171,8 @@ class BrutalityGameOverSubstate extends MusicBeatSubstate
         if (retry.animation.curAnim.name == 'start' && retry.animation.curAnim.finished) {
             retry.animation.play('idle');
         }
+
+		touchTap(ACCEPT);
 
 		if (controls.ACCEPT)
 		{
