@@ -80,6 +80,11 @@ class Main extends Sprite
 			fpsVar.visible = ClientPrefs.showFPS;
 		}
 
+		#if mobile
+		stage.addEventListener(Event.RESIZE, onResize);
+		onResize();
+		#end
+
 		MobileInput.init();
 
 		Lib.current.loaderInfo.uncaughtErrorEvents.addEventListener(UncaughtErrorEvent.UNCAUGHT_ERROR, onCrash);
@@ -153,5 +158,19 @@ class Main extends Sprite
 		#if sys
 		Sys.exit(1);
 		#end
+	}
+
+	function onResize(?event:Event):Void
+	{
+		if (fpsVar == null)
+			return;
+
+		var scale:Float = Math.min(stage.stageWidth / gameWidth, stage.stageHeight / gameHeight);
+		var offsetX:Float = (stage.stageWidth - gameWidth * scale) / 2;
+		var offsetY:Float = (stage.stageHeight - gameHeight * scale) / 2;
+
+		fpsVar.scaleX = fpsVar.scaleY = scale * 1.5;
+		fpsVar.x = offsetX + 10 * scale;
+		fpsVar.y = offsetY + 6 * scale;
 	}
 }
