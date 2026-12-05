@@ -3102,6 +3102,7 @@ class PlayState extends MusicBeatState
 
 		var iconOffset:Int = 26;
 
+		updateHealthBarDeadZone();
 		iconP1.x = healthBar.x + (healthBar.width * (FlxMath.remapToRange(healthBar.percent, 0, 100, 100, 0) * 0.01)) + (150 * iconP1.scale.x - 150) / 2 - iconOffset;
 		iconP2.x = healthBar.x + (healthBar.width * (FlxMath.remapToRange(healthBar.percent, 0, 100, 100, 0) * 0.01)) - (150 * iconP2.scale.x) / 2 - iconOffset * 2;
 
@@ -3638,19 +3639,35 @@ class PlayState extends MusicBeatState
 	}
 
 	//Code from the Lullaby mod. You should check it out if you haven't already.	=D
-	function reduceMaxHealth():Void{
-		remove(healthBar);
-		healthBar = new FlxBar(healthBarBG.x + 4, healthBarBG.y + 4, RIGHT_TO_LEFT, Std.int(healthBarBG.width - 8) - Std.int(healthBar.width * (maxHealth / 2)) , Std.int(healthBarBG.height - 8), this,
-			'health', maxHealth, 2);
-		healthBar.scrollFactor.set();
-		healthBar.visible = !ClientPrefs.hideHud;
-		remove(iconP1);
-		remove(iconP2);
-		add(healthBar);
-		add(iconP1);
-		add(iconP2);
-		healthBar.cameras = [camHUD];
-		reloadHealthBarColors();
+	var healthBarDeadZone:FlxSprite;
+
+	function reduceMaxHealth():Void
+	{
+		var deadWidth:Int = Std.int(healthBar.width * (maxHealth / 2));
+		if (deadWidth <= 0)
+			return;
+
+		if (healthBarDeadZone == null)
+		{
+			healthBarDeadZone = new FlxSprite().makeGraphic(1, 1, FlxColor.BLACK);
+			healthBarDeadZone.scrollFactor.set();
+			healthBarDeadZone.cameras = [camHUD];
+			insert(members.indexOf(healthBar) + 1, healthBarDeadZone);
+		}
+
+		healthBarDeadZone.setGraphicSize(deadWidth, Std.int(healthBar.height));
+		healthBarDeadZone.updateHitbox();
+		updateHealthBarDeadZone();
+	}
+
+	function updateHealthBarDeadZone():Void
+	{
+		if (healthBarDeadZone == null)
+			return;
+
+		healthBarDeadZone.setPosition(healthBar.x, healthBar.y);
+		healthBarDeadZone.visible = healthBar.visible;
+		healthBarDeadZone.alpha = healthBar.alpha;
 	}
 
 	public function kbATTACK_ALERT(alertType:Int = 1, playSound:Bool = true):Void
